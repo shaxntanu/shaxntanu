@@ -32,9 +32,9 @@ use crate::motion::{
 };
 
 /// Width of the native canvas every koi is drawn on, at every growth level.
-pub const FRAME_WIDTH_PIXELS: u32 = 320;
+pub const FRAME_WIDTH_PIXELS: u32 = 576;
 /// Height of the native canvas every koi is drawn on, at every growth level.
-pub const FRAME_HEIGHT_PIXELS: u32 = 288;
+pub const FRAME_HEIGHT_PIXELS: u32 = 352;
 const SCENE_DESIGN_WIDTH_PIXELS: i32 = 256;
 const SCENE_DESIGN_HEIGHT_PIXELS: i32 = 256;
 const SCENE_X_OFFSET: i32 = (FRAME_WIDTH_PIXELS as i32 - SCENE_DESIGN_WIDTH_PIXELS) / 2;
@@ -43,7 +43,12 @@ const MAX_LAP_RADIUS_PIXELS: f64 = 88.0;
 const LAP_CLEARANCE_FACTOR: f64 = 1.25;
 const POND_SHORE_DEPTH_PIXELS: i32 = 28;
 const POND_HALF_HEIGHT_PIXELS: i32 =
-    (MAX_LAP_RADIUS_PIXELS * LAP_CLEARANCE_FACTOR) as i32 + POND_SHORE_DEPTH_PIXELS;
+    (MAX_LAP_RADIUS_PIXELS * LAP_CLEARANCE_FACTOR) as i32 + POND_SHORE_DEPTH_PIXELS + 20;
+const POND_HALF_WIDTH_PIXELS: i32 = 270;
+const POND_SURFACE_Y: i32 = SCENE_Y_OFFSET + 24;
+const LEAP_WINDOW_RADIANS: f64 = PI / 4.0;
+const LEAP_AIRBORNE_CLEARANCE_PIXELS: f64 = 20.0;
+const UNDERWATER_DEPTH: f64 = 0.32;
 
 /// A lighting palette selected from the latest public activity's local hour.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -115,8 +120,9 @@ pub fn render_koi(koi_development: &KoiDevelopment, koi_body: KoiBody) -> KoiFra
 /// koi swim a tighter lap so every size fits. A hovering loop is framed once, centered
 /// on the koi's sweep, and its drift shrinks only as far as the largest koi need to
 /// stay inside. The view never follows the fins, so it never shakes. Under water the koi
-/// turns toward water blue and partly drops out, more with depth. Identical inputs
-/// produce identical pixels without I/O, clock reads, or input mutation.
+/// turns toward water blue and partly drops out, more with depth. Each lap briefly
+/// carries it above the pond's waterline. Identical inputs produce identical pixels
+/// without I/O, clock reads, or input mutation.
 pub fn render_swim_frame(
     koi_development: &KoiDevelopment,
     koi_body: KoiBody,
@@ -181,9 +187,17 @@ pub fn render_swim_frame_with_lighting(
     frame_index: u32,
 ) -> KoiFrame {
     let koi_anatomy = calculate_anatomy(koi_development.total_contributions);
-    let swim_pose = calculate_swim_pose_with_energy(behavior, activity_energy, frame_index);
+    let mut swim_pose = calculate_swim_pose_with_energy(behavior, activity_energy, frame_index);
+    let leap_fraction = leap_fraction(&swim_pose);
+    let leap_lift = (f64::from(FRAME_HEIGHT_PIXELS) / 2.0
+        - calculate_lap_radius(koi_anatomy.body_length_pixels)
+        - (f64::from(POND_SURFACE_Y) - LEAP_AIRBORNE_CLEARANCE_PIXELS))
+        .max(0.0);
+    if matches!(swim_pose.course, Course::Lap { .. }) {
+        swim_pose.depth = UNDERWATER_DEPTH * (1.0 - leap_fraction);
+    }
     let pose_center = match swim_pose.course {
-        Course::Lap { .. } => [0.0, 0.0],
+        Course::Lap { .. } => [0.0, leap_lift * leap_fraction],
         Course::Hover { drift_pixels, .. } => {
             let hover_fit = fit_hover_loop(behavior, &koi_anatomy);
             [0, 1].map(|axis_index| {
@@ -201,17 +215,28 @@ pub fn render_swim_frame_with_lighting(
     );
     paint_pond_lighting(&mut koi_frame.rgba_pixels, pond_lighting, frame_index);
     paint_event_choreography(&mut koi_frame.rgba_pixels, public_activity, frame_index);
+    paint_leap_splash(&mut koi_frame.rgba_pixels, frame_index, leap_fraction);
     paint_pond_surface(&mut koi_frame.rgba_pixels, pond_lighting, frame_index);
     koi_frame
 }
 
+fn leap_fraction(swim_pose: &SwimPose) -> f64 {
+    let Course::Lap { angle_radians } = swim_pose.course else {
+        return 0.0;
+    };
+    let phase_from_top = (angle_radians + PI / 2.0).rem_euclid(TAU);
+    let angular_distance = phase_from_top.min(TAU - phase_from_top);
+    smooth_step(1.0 - angular_distance / LEAP_WINDOW_RADIANS)
+}
+
 fn paint_pond_surface(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting, frame_index: u32) {
-    let (bank, shelf, water, deep_water, glint, lily, lily_vein) = match pond_lighting {
+    let (bank, shelf, air, water, deep_water, glint, lily, lily_vein) = match pond_lighting {
         PondLighting::Day => (
             [37, 82, 62, 255],
             [33, 116, 123, 255],
-            [13, 61, 80, 255],
-            [8, 43, 62, 255],
+            [29, 83, 96, 255],
+            [10, 71, 100, 255],
+            [7, 43, 69, 255],
             [104, 205, 196, 255],
             [43, 132, 87, 255],
             [150, 210, 147, 255],
@@ -219,8 +244,9 @@ fn paint_pond_surface(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting, 
         PondLighting::Dusk => (
             [89, 59, 72, 255],
             [153, 85, 112, 255],
-            [78, 50, 88, 255],
-            [43, 33, 63, 255],
+            [100, 44, 68, 255],
+            [45, 43, 95, 255],
+            [24, 28, 57, 255],
             [245, 164, 145, 255],
             [137, 104, 89, 255],
             [227, 178, 131, 255],
@@ -228,8 +254,9 @@ fn paint_pond_surface(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting, 
         PondLighting::Night => (
             [26, 49, 78, 255],
             [40, 85, 132, 255],
-            [16, 43, 79, 255],
-            [8, 28, 54, 255],
+            [12, 29, 55, 255],
+            [14, 55, 96, 255],
+            [5, 29, 62, 255],
             [130, 179, 226, 255],
             [47, 83, 104, 255],
             [117, 165, 180, 255],
@@ -273,8 +300,9 @@ fn paint_pond_surface(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting, 
     }
 
     const CENTER: [i32; 2] = [128 + SCENE_X_OFFSET, 128 + SCENE_Y_OFFSET];
-    const HALF_SIZE: [i32; 2] = [154, POND_HALF_HEIGHT_PIXELS];
+    const HALF_SIZE: [i32; 2] = [POND_HALF_WIDTH_PIXELS, POND_HALF_HEIGHT_PIXELS];
     const CORNER_RADIUS: f64 = 30.0;
+    paint_waterline(rgba_pixels, CENTER, HALF_SIZE, glint, frame_index);
     for y in CENTER[1] - HALF_SIZE[1]..=CENTER[1] + HALF_SIZE[1] {
         let vertical_offset = (y - CENTER[1]).abs();
         let corner_y = f64::from(vertical_offset) - (f64::from(HALF_SIZE[1]) - CORNER_RADIUS);
@@ -298,6 +326,8 @@ fn paint_pond_surface(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting, 
                 bank
             } else if edge_depth < 13.0 {
                 shelf
+            } else if y < POND_SURFACE_Y {
+                air
             } else if edge_depth < f64::from(POND_SHORE_DEPTH_PIXELS) {
                 water
             } else {
@@ -305,6 +335,51 @@ fn paint_pond_surface(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting, 
             };
             paint_pixel_if_clear(rgba_pixels, [x, y], color);
         }
+    }
+}
+
+fn paint_waterline(
+    rgba_pixels: &mut [[u8; 4]],
+    center: [i32; 2],
+    half_size: [i32; 2],
+    glint: [u8; 4],
+    frame_index: u32,
+) {
+    let shimmer = ((frame_index / 8) % 2) as i32;
+    let left = center[0] - half_size[0] + 34;
+    let right = center[0] + half_size[0] - 34;
+    for x in left..=right {
+        if ((x - left + 3) % 47) < 37 {
+            let wave = ((x / 29 + frame_index as i32 / 9) % 3) - 1;
+            paint_pixel_if_clear(rgba_pixels, [x, POND_SURFACE_Y + wave + shimmer], glint);
+        }
+    }
+}
+
+fn paint_leap_splash(rgba_pixels: &mut [[u8; 4]], frame_index: u32, leap_fraction: f64) {
+    if !(0.2..=0.9).contains(&leap_fraction) {
+        return;
+    }
+    const SPLASH: [u8; 4] = [176, 235, 236, 255];
+    let center_x = FRAME_WIDTH_PIXELS as i32 / 2;
+    let splash_height = (5.0 * (1.0 - (leap_fraction - 0.55).abs() / 0.55))
+        .round()
+        .max(1.0) as i32;
+    let flicker = ((frame_index / 3) % 2) as i32;
+    for side in [-1, 1] {
+        paint_pixel_if_clear(
+            rgba_pixels,
+            [
+                center_x + side * (5 + flicker),
+                POND_SURFACE_Y - splash_height,
+            ],
+            SPLASH,
+        );
+        paint_pixel_if_clear(
+            rgba_pixels,
+            [center_x + side * 11, POND_SURFACE_Y - splash_height / 2],
+            SPLASH,
+        );
     }
 }
 
@@ -351,7 +426,7 @@ fn paint_pond_lighting(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting,
         }
         PondLighting::Dusk => {
             let sun_drop = ((frame_index / 12) % 3) as i32;
-            let sun_center = [207 + SCENE_X_OFFSET, 177 + SCENE_Y_OFFSET + sun_drop];
+            let sun_center = [207 + SCENE_X_OFFSET, 24 + SCENE_Y_OFFSET + sun_drop];
             for delta_y in -4_i32..=4 {
                 for delta_x in -4_i32..=4 {
                     if delta_x * delta_x + delta_y * delta_y <= 20
@@ -369,7 +444,7 @@ fn paint_pond_lighting(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting,
                 if offset.abs() % 3 != 1 {
                     paint_pixel_if_clear(
                         rgba_pixels,
-                        [sun_center[0] + offset, 185 + SCENE_Y_OFFSET + sun_drop],
+                        [sun_center[0] + offset, 32 + SCENE_Y_OFFSET + sun_drop],
                         [237, 137, 130, 255],
                     );
                 }
@@ -383,10 +458,10 @@ fn paint_pond_lighting(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting,
         PondLighting::Night => {
             let twinkle = if frame_index / 9 % 2 == 0 { 0 } else { 1 };
             for center in [
-                [45, 43],
-                [102, 31],
-                [167, 48],
-                [194, 94],
+                [45, 10],
+                [102, 17],
+                [167, 8],
+                [194, 30],
                 [56, 164],
                 [205, 163],
             ] {
@@ -399,7 +474,7 @@ fn paint_pond_lighting(rgba_pixels: &mut [[u8; 4]], pond_lighting: PondLighting,
                     [128, 172, 226, 255],
                 );
             }
-            let moon = [208 + SCENE_X_OFFSET, 39 + SCENE_Y_OFFSET];
+            let moon = [208 + SCENE_X_OFFSET, 8 + SCENE_Y_OFFSET];
             for delta_y in -4_i32..=4 {
                 for delta_x in -4_i32..=4 {
                     if delta_x * delta_x + delta_y * delta_y <= 16 && (delta_x + delta_y) % 4 != 0 {
@@ -481,10 +556,6 @@ fn paint_repository_trail(
     let mut repositories: Vec<_> = repositories.into_iter().collect();
     repositories.sort_by(|left, right| right.1.0.cmp(&left.1.0).then_with(|| left.0.cmp(&right.0)));
     repositories.truncate(5);
-    if repositories.is_empty() {
-        return;
-    }
-
     const REPOSITORY_MARKERS: [[i32; 2]; 5] = [
         [36 + SCENE_X_OFFSET, 196 + SCENE_Y_OFFSET],
         [74 + SCENE_X_OFFSET, 202 + SCENE_Y_OFFSET],
@@ -516,6 +587,12 @@ fn paint_repository_trail(
         );
     }
     paint_github_hub(rgba_pixels, TRAIL_ORIGIN);
+    paint_bitmap_label(
+        rgba_pixels,
+        "OPEN SOURCE  CONTRIBUTIONS  RESEARCH  PROJECTS",
+        [FRAME_WIDTH_PIXELS as i32 / 2, TRAIL_ORIGIN[1] + 28],
+        [177, 227, 224, 255],
+    );
 }
 
 fn language_marker_color(language_color: LanguageColor) -> [u8; 4] {
@@ -625,6 +702,68 @@ fn paint_github_hub(rgba_pixels: &mut [[u8; 4]], center: [i32; 2]) {
                 }
             }
         }
+    }
+}
+
+fn paint_bitmap_label(rgba_pixels: &mut [[u8; 4]], label: &str, center: [i32; 2], color: [u8; 4]) {
+    const GLYPH_SCALE: i32 = 2;
+    const GLYPH_ADVANCE: i32 = 8;
+    let label_width = label.chars().count() as i32 * GLYPH_ADVANCE - GLYPH_SCALE;
+    let start_x = center[0] - label_width / 2;
+    for (character_index, character) in label.chars().enumerate() {
+        for (row, bits) in bitmap_glyph(character).iter().enumerate() {
+            for column in 0..3 {
+                if bits & (1 << (2 - column)) != 0 {
+                    for scale_y in 0..GLYPH_SCALE {
+                        for scale_x in 0..GLYPH_SCALE {
+                            paint_pixel_if_clear(
+                                rgba_pixels,
+                                [
+                                    start_x
+                                        + character_index as i32 * GLYPH_ADVANCE
+                                        + column * GLYPH_SCALE
+                                        + scale_x,
+                                    center[1] + row as i32 * GLYPH_SCALE + scale_y,
+                                ],
+                                color,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn bitmap_glyph(character: char) -> [u8; 5] {
+    match character {
+        'A' => [2, 5, 7, 5, 5],
+        'B' => [6, 5, 6, 5, 6],
+        'C' => [3, 4, 4, 4, 3],
+        'D' => [6, 5, 5, 5, 6],
+        'E' => [7, 4, 6, 4, 7],
+        'F' => [7, 4, 6, 4, 4],
+        'G' => [3, 4, 5, 5, 3],
+        'H' => [5, 5, 7, 5, 5],
+        'I' => [7, 2, 2, 2, 7],
+        'J' => [1, 1, 1, 5, 2],
+        'K' => [5, 5, 6, 5, 5],
+        'L' => [4, 4, 4, 4, 7],
+        'M' => [5, 7, 7, 5, 5],
+        'N' => [5, 7, 7, 7, 5],
+        'O' => [2, 5, 5, 5, 2],
+        'P' => [6, 5, 6, 4, 4],
+        'Q' => [2, 5, 5, 7, 3],
+        'R' => [6, 5, 6, 5, 5],
+        'S' => [3, 4, 2, 1, 6],
+        'T' => [7, 2, 2, 2, 2],
+        'U' => [5, 5, 5, 5, 7],
+        'V' => [5, 5, 5, 5, 2],
+        'W' => [5, 5, 7, 7, 5],
+        'X' => [5, 5, 2, 5, 5],
+        'Y' => [5, 5, 2, 2, 2],
+        'Z' => [7, 1, 2, 4, 7],
+        _ => [0; 5],
     }
 }
 
