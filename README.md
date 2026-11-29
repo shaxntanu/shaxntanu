@@ -72,7 +72,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
-  <img src="https://img.shields.io/badge/Garuda%20Linux-1793D1?style=flat-square&logo=garudalinux&logoColor=white" alt="Garuda Linux" />
+  <a href="https://github.com/shaxntanu/garuda-shaxntanu"><img src="https://img.shields.io/badge/Garuda%20Linux-1793D1?style=flat-square&logo=garudalinux&logoColor=white" alt="Garuda Linux" /></a>
 </p>
 
 <h2 align="center">Contributions</h2>
