@@ -55,16 +55,62 @@
 <table align="center">
   <thead>
     <tr>
-      <th align="center">Area</th>
-      <th align="center">Tools and technologies</th>
+      <th align="center">Focus</th>
+      <th align="center">Tools used across my projects</th>
     </tr>
   </thead>
   <tbody>
-    <tr><td align="center"><strong>Firmware and IoT</strong></td><td align="center">C, C++, ESP32, Arduino, Wi-Fi, BLE, MQTT</td></tr>
-    <tr><td align="center"><strong>Hardware</strong></td><td align="center">Sensor integration, PCB design with KiCad, prototyping</td></tr>
-    <tr><td align="center"><strong>Data and analysis</strong></td><td align="center">Python, OpenCV, PCA, K-Means, MATLAB</td></tr>
-    <tr><td align="center"><strong>Digital design</strong></td><td align="center">Verilog</td></tr>
-    <tr><td align="center"><strong>Rust</strong></td><td align="center">README asset checker</td></tr>
+    <tr>
+      <td align="center"><strong>Embedded and digital design</strong></td>
+      <td align="center">
+        <a href="https://github.com/shaxntanu/UCM002-Operating-System-Shell-Commands"><img src="https://img.shields.io/badge/C-A8B9CC?style=flat-square&logo=c&logoColor=white" alt="C" /></a>
+        <a href="https://github.com/shaxntanu/Zephyr-Station"><img src="https://img.shields.io/badge/C%2B%2B-00599C?style=flat-square&logo=cplusplus&logoColor=white" alt="C++" /></a>
+        <a href="https://github.com/shaxntanu/Zephyr-Station"><img src="https://img.shields.io/badge/ESP32-E7352C?style=flat-square&logo=espressif&logoColor=white" alt="ESP32" /></a>
+        <a href="https://github.com/shaxntanu/Zephyr-Station"><img src="https://img.shields.io/badge/Arduino-00979D?style=flat-square&logo=arduino&logoColor=white" alt="Arduino" /></a>
+        <a href="https://github.com/shaxntanu/11O-001-circuitpythonPicoWifi"><img src="https://img.shields.io/badge/CircuitPython-0B8F87?style=flat-square" alt="CircuitPython" /></a>
+        <a href="https://github.com/shaxntanu/UEC612-Digital-System-Design"><img src="https://img.shields.io/badge/Verilog-5D6D7E?style=flat-square" alt="Verilog" /></a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Web and interactive graphics</strong></td>
+      <td align="center">
+        <a href="https://github.com/shaxntanu/VSCode-Portfolio"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+        <a href="https://github.com/shaxntanu/vantaMorph"><img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript" /></a>
+        <a href="https://github.com/shaxntanu/VSCode-Portfolio"><img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React" /></a>
+        <a href="https://github.com/shaxntanu/VSCode-Portfolio"><img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" /></a>
+        <a href="https://github.com/shaxntanu/roleForge/tree/main/web"><img src="https://img.shields.io/badge/Astro-BC52EE?style=flat-square&logo=astro&logoColor=white" alt="Astro" /></a>
+        <a href="https://github.com/shaxntanu/vantaMorph"><img src="https://img.shields.io/badge/WebGL-990000?style=flat-square" alt="WebGL" /></a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Data and machine learning</strong></td>
+      <td align="center">
+        <a href="https://github.com/shaxntanu/Turbofan-RUL-Prediction-using-LSTM"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" /></a>
+        <a href="https://github.com/shaxntanu/Turbofan-RUL-Prediction-using-LSTM"><img src="https://img.shields.io/badge/TensorFlow-FF6F00?style=flat-square&logo=tensorflow&logoColor=white" alt="TensorFlow" /></a>
+        <a href="https://github.com/shaxntanu/Geometrical-Shape-Detection-and-Recognition-using-Python-in-Image-Processing-ELC-TIET-2029-ECE"><img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV" /></a>
+        <a href="https://github.com/shaxntanu/Energy-Consumption-Pattern-Analysis-using-PCA-and-K-Means"><img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn" /></a>
+        <a href="https://github.com/shaxntanu/Energy-Consumption-Pattern-Analysis-using-PCA-and-K-Means"><img src="https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white" alt="NumPy" /></a>
+        <a href="https://github.com/shaxntanu/Energy-Consumption-Pattern-Analysis-using-PCA-and-K-Means"><img src="https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white" alt="Pandas" /></a>
+        <a href="https://github.com/shaxntanu/Energy-Consumption-Pattern-Analysis-using-PCA-and-K-Means"><img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit" /></a>
+        <a href="https://github.com/shaxntanu/UMA035-Optimization-Techniques-MATLAB"><img src="https://img.shields.io/badge/MATLAB-0076A8?style=flat-square" alt="MATLAB" /></a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Systems and workflow</strong></td>
+      <td align="center">
+        <a href="https://github.com/shaxntanu/shaxntanu/tree/main/tools/git-koi"><img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust" /></a>
+        <a href="https://github.com/shaxntanu/garuda-shaxntanu"><img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell" /></a>
+        <a href="https://github.com/shaxntanu/Energy-Consumption-Pattern-Analysis-using-PCA-and-K-Means"><img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" /></a>
+        <a href="https://github.com/shaxntanu/shaxntanu/actions"><img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions" /></a>
+        <a href="https://github.com/shaxntanu/LaTeX-Resume-Shantanu"><img src="https://img.shields.io/badge/LaTeX-008080?style=flat-square&logo=latex&logoColor=white" alt="LaTeX" /></a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Android apps</strong></td>
+      <td align="center">
+        <a href="https://github.com/shaxntanu/Android-Studio-Apps_Shantanu"><img src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" /></a>
+      </td>
+    </tr>
   </tbody>
 </table>
 
